@@ -242,9 +242,7 @@ def verify_image_context(client, image_path: str, prompt: str, model: str | None
     
     if isinstance(client, UnifiedClient) and client.backend == "vertex":
          # Use simple generate content for Vertex
-         # We need to construct the prompt with image
-         # google_genai_client.analyze_video actually handles image+text if we pass image path as source!
-         # But let's be explicit
+         # google_genai_client.analyze_video handles image+text if we pass image path.
          model = model or "gemini-1.5-pro-002"
          return google_genai_client.analyze_video(client.genai_client, image_path, prompt, model)
 

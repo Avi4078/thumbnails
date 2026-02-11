@@ -97,70 +97,13 @@ def analyze_video(client, video_source: str, prompt: str, model: str | None = No
 def edit_image(client, image_path: str, prompt: str, model: str | None = None, log_callback=None, reference_images: list[str] | None = None) -> str | None:
     """
     Send an image + prompt to Gemini via Vertex AI.
-    Note: Vertex doesn't have "Nano Banana Pro" specifically exposed as "edit_image" 
-    in the same way OpenRouter might. We use Gemini 1.5 Pro/Flash for vision generation/editing 
-    if supported, or Imagen.
-    
-    However, the user asked to "stick to minimal changes" and use "google-genai sdk".
-    If we are using Gemini for image editing/generation, we prompt it to output an image.
-    But standard Gemini via Vertex is text-to-text/multimodal-to-text.
-    
-    Actually, Gemini 1.5 Pro CAN output images? No, mostly text.
-    Imagen 3 is the image model.
-    
-    BUT, the user workflow relies on "Nano Banana Pro" (an image editing model).
-    If using Vertex, we should probably use Imagen for editing if possible, or just Gemini for critique?
-    
-    Designer Agent expects an image back.
-    If the user selects Vertex, maybe we use Imagen?
-    
-    Wait, the user said "minimal changes". Pipeline expects an image.
-    If I can't easily get an image out of Vertex Gemini to replace "Nano Banana Pro", 
-    this backend might fail Phase 4.
-    
-    Let's assume we use `imagen-3.0-generate-001` or similar for generation?
-    Or maybe `gemini-1.5-pro` with `response_mime_type="image/png"`? (Not supported yet universally).
-    
-    Let's look at `google-genai` docs behavior.
-    If we stick to the prompt "Edit this image...", Imagen is the way.
-    
-    For now, I'll implement `analyzing` (Video) perfectly.
-    For `editing` (Image), I will try to use Imagen code if available via `genai`, 
-    or warn the user that Image Editing might need a specific model.
-    config.DESIGNER_MODEL for Vertex should be `imagen-3.0-capability`.
-    
-    Actually, simpler: The user might just want the ANALYSIS to be robust via Vertex (for long videos),
-    and maybe still use OpenRouter for Image Editing?
-    
-    But the request was "run on vertex ai".
-    
-    I will implement `edit_image` using Imagen via `google-genai` if feasible.
-    `client.models.generate_image` exists in some versions.
-    
-    Let's try standard `generate_content` and see if we can get it to work, 
-    or assume the user handles the model capability mapping.
-    
-    Actually, `google-genai` supports `client.models.generate_images`.
+
+    LIMITATION: Currently uses Imagen 3 (Text-to-Image), ignoring the input image content.
+    True Image-to-Image editing requires different model capabilities not fully exposed here.
     """
     
     log = log_callback or (lambda m: None)
-    model = model or "imagen-3.0-generate-001" # Vertex Imagen model
-    
-    # Imagen on Vertex usually takes a prompt. IDK if it takes an input image for *editing* via this SDK easily yet.
-    # Standard Imagen is text-to-image.
-    # Image-to-Image (editing) is different.
-    
-    # If this is "minimal changes", maybe we just support Phase 2 (Analysis) via Vertex?
-    # And Phase 4 (Design) via OpenRouter? 
-    # The Prompt says "Designer Agent" uses "Nano Banana Pro".
-    
-    # I'll implement `generate_images` assuming text-to-image for now, 
-    # but `edit_image` implies input image.
-    
-    # If the user insists on Vertex for everything, and Vertex Imagen Editing isn't straightforward in this SDK version,
-    # I might have to stick to Text-to-Image generation using the context.
-    
-    # Let's try to pass the reference image if the SDK allows.
+    model = model or "imagen-3.0-generate-001"
     
     # Upload main image
     input_image = upload_file_to_genai(client, image_path)
