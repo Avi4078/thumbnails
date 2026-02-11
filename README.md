@@ -73,3 +73,21 @@ streamlit run app.py
 - `pipeline.py`: Orchestrates the agents and data flow.
 - `agents/`: Contains `DirectorAgent` (Analysis) and `DesignerAgent` (Image Gen).
 - `input/` & `output/`: Default directories for local files.
+
+## 🚀 Deployment / Push to GitHub
+
+To push your code to a new repository:
+
+1.  **Initialize Git**:
+    ```bash
+    git init
+    git add .
+    git commit -m "Initial commit of Agentic Thumbnail Pipeline"
+    ```
+2.  **Link Remote**:
+    Create a new empty repo on GitHub, copy the URL, and run:
+    ```bash
+    git remote add origin <YOUR_REPO_URL>
+    git branch -M main
+    git push -u origin main
+    ```

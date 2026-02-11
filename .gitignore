@@ -27,3 +27,7 @@ test_*.py
 debug_*.py
 test_output.txt
 *.log
+
+TASKS.md
+Prompt.md
+Project.MD
