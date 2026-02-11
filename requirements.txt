@@ -1,0 +1,7 @@
+openai
+streamlit
+python-dotenv
+yt-dlp
+opencv-python-headless
+Pillow
+google-genai
